@@ -119,6 +119,26 @@
 
 #include <kunit/visibility.h>
 
+#include "../tools/perf/trace/beauty/include/uapi/linux/sched.h"
+
+#include <linux/module.h>
+
+typedef void(*st_record_t) (struct task_struct * );
+
+__read_mostly volatile st_record_t module_st_record = NULL;
+
+void st_record(struct task_struct * p) {
+	if (module_st_record) {
+		(*module_st_record)(p);
+	}
+}
+
+void set_module_record(st_record_t __module_st_record) {
+	module_st_record = __module_st_record;
+}
+
+EXPORT_SYMBOL(set_module_record);
+
 /*
  * Minimum number of threads to boot the kernel
  */
@@ -2813,6 +2833,11 @@ pid_t kernel_clone(struct kernel_clone_args *args)
 	}
 
 	p = copy_process(NULL, trace, NUMA_NO_NODE, args);
+
+	if (clone_flags & CLONE_FOR_TEST) {
+		st_record(p);
+	}
+
 	add_latent_entropy();
 
 	if (IS_ERR(p))
@@ -3060,7 +3085,7 @@ static bool clone3_args_valid(struct kernel_clone_args *kargs)
 {
 	/* Verify that no unknown flags are passed along. */
 	if (kargs->flags &
-	    ~(CLONE_LEGACY_FLAGS | CLONE_CLEAR_SIGHAND | CLONE_INTO_CGROUP))
+	    ~(CLONE_LEGACY_FLAGS | CLONE_CLEAR_SIGHAND | CLONE_INTO_CGROUP | CLONE_FOR_TEST))
 		return false;
 
 	/*

@@ -733,6 +733,8 @@ void signal_wake_up_state(struct task_struct *t, unsigned int state)
 	if (!wake_up_state(t, state | TASK_INTERRUPTIBLE))
 		kick_process(t);
 }
+EXPORT_SYMBOL(signal_wake_up_state);
+
 
 static inline void posixtimer_sig_ignore(struct task_struct *tsk, struct sigqueue *q);
 

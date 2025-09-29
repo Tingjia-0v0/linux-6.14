@@ -1801,6 +1801,11 @@ static inline void rq_repin_lock(struct rq *rq, struct rq_flags *rf)
 #endif
 }
 
+extern void st_control(void);
+
+typedef void (*st_control_t)(void);
+void set_module_control(st_control_t __module_st_control);
+
 extern
 struct rq *__task_rq_lock(struct task_struct *p, struct rq_flags *rf)
 	__acquires(rq->lock);

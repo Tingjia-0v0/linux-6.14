@@ -58,6 +58,24 @@
 #include "stats.h"
 #include "autogroup.h"
 
+#include <linux/module.h>
+
+typedef void (* st_control_t) (void) ;
+
+__read_mostly volatile st_control_t module_st_control = NULL;
+
+void st_control(void) {
+	if (module_st_control) {
+		(*module_st_control)();
+	}
+}
+
+void set_module_control(st_control_t __module_st_control) {
+	module_st_control = __module_st_control;
+}
+
+EXPORT_SYMBOL(set_module_control);
+
 /*
  * The initial- and re-scaling of tunables is configurable
  *

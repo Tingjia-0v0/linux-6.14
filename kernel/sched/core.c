@@ -5644,6 +5644,8 @@ void sched_tick(void)
 	if (housekeeping_cpu(cpu, HK_TYPE_KERNEL_NOISE))
 		arch_scale_freq_tick();
 
+	st_control();
+
 	sched_clock_tick();
 
 	rq_lock(rq, &rf);
